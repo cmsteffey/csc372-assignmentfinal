@@ -31,6 +31,7 @@
                     <th>Account</th>
                     <th>Debit</th>
                     <th>Credit</th>
+                    <th></th>
                 </tr>
             </thead>
             <tbody>
@@ -40,6 +41,9 @@
                         <td><label><%- include('partials/accountSelector', {name: "account_id_" + i, accounts: accounts, selected: prefill["account_id_" + i]}) %></label></td>
                         <td><label>$<input type="text" name="debit_<%= i %>"<%if(prefill && prefill["debit_" + i]?.length) { %> value="<%=prefill["debit_" + i]%>"<% }%>></label></td>
                         <td><label>$<input type="text" name="credit_<%= i %>"<%if(prefill && prefill["credit_" + i]?.length) { %> value="<%=prefill["credit_" + i]%>"<% }%>></label></td>
+                        <% if(rowCount > 2) { %>
+                            <td><button type="submit" formaction=<%="/add-journal-entry-without-row/" + i%>>Delete</button></td>
+                        <% } %>
                     </tr>
                 <% } %>
             </tbody>
@@ -53,13 +57,18 @@
             <tbody>
                 <% for(let i = 0; i < rowCount; ++i) { %>
                     <tr class="mobile-replacement">
-                        <td><label><input type="text" placeholder="Description..." name="m_description_<%= i %>"<%if(prefill && prefill["m_description_" + i]) { %> value="<%=prefill["m_description_" + i]%>"<% } %>></label><br>
+                        <td>
+                            <label><input type="text" placeholder="Description..." name="m_description_<%= i %>"<%if(prefill && prefill["m_description_" + i]) { %> value="<%=prefill["m_description_" + i]%>"<% } %>></label><br>
                             <label><%- include('partials/accountSelector', {name: "m_account_id_" + i, accounts: accounts, selected: prefill["m_account_id_" + i]}) %></label><br>
-                            <label><select name="d/c_<%= i %>"><option value="d"<% if(prefill["d/c_" + i] === 'd') {%> selected<%}%>>Debit</option><option value="c"<% if(prefill["d/c_" + i] === 'c') {%> selected<%}%>>Credit</option></select></label>
-                            <label>$<input type="text" name="amount_<%= i %>"<%if(prefill && prefill["amount_" + i]?.length) { %> value="<%=prefill["amount_" + i]%>"<% }%>></label><br><br>
+                            <label><select name="d/c_<%= i %>"><option value="d"<% if(prefill["d/c_" + i] === 'd' || (i % 2 === 0 && !prefill["d/c_" + i]?.length)) {%> selected<%}%>>Debit</option><option value="c"<% if(prefill["d/c_" + i] === 'c' || (i % 2 === 1 && !prefill["d/c_" + i]?.length)) {%> selected<%}%>>Credit</option></select></label>
+                            <label>$<input type="text" name="amount_<%= i %>"<%if(prefill && prefill["amount_" + i]?.length) { %> value="<%=prefill["amount_" + i]%>"<% }%>></label>
+                            <% if(rowCount > 2) { %>
+                                <button type="submit" formaction=<%="/add-journal-entry-without-row/" + i%>>Delete</button>
+                            <% } %>
+                            <br><br>
                         </td>
                     </tr>
-                <% }%>
+                <% } %>
             </tbody>
         </table>
         <button formaction="/add-journal-entry">+ Add Row</button><br><br>
