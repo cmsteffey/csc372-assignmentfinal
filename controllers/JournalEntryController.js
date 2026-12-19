@@ -39,8 +39,18 @@ async function journalEntrySearch(req, res){
 async function addJournalEntryPage(req,res){
     res.render('add-journal-entry', {
         prefill: req.body ?? {},
-        rowCount: ("body" in req && "rowCount" in req.body) ? (parseInt(req.body.rowCount) || 2) + 1 : 2,
+        rowCount: ("body" in req && "rowCount" in req.body) ? (parseInt(req.body.rowCount) || 2) + (req.body?.rowToRemove !== undefined ? -1 : 1) : 2,
         accounts: await fAccountModel.getFAccountsForUser(req.authenticatedUser.id),
+    })
+}
+async function addJournalEntryPageWithoutRow(req,res){
+    res.render('add-journal-entry', {
+        prefill: (Object.entries(req.body)
+            .filter(([key, _])=>!key.endsWith("_" + req.params.row))
+            .map(([key, value]) => [/_(\d{1,8})$/.test(key) && parseInt(key.substring(key.lastIndexOf('_') + 1)) > req.params.row ? key.substring(0, key.lastIndexOf('_') + 1) + (parseInt(key.substring(key.lastIndexOf('_') + 1)) - 1) : key, value])
+            .reduce((acc, [key, value]) => ({...acc, [key]: value}), {})),
+        rowCount: ("body" in req && "rowCount" in req.body) ? (parseInt(req.body.rowCount) - 1 || 2) : 2,
+        accounts: await fAccountModel.getFAccountsForUser(req.authenticatedUser.id)
     })
 }
 async function editJournalEntryPage(req,res){
@@ -209,10 +219,8 @@ async function handleDeleteEntryForm(req, res){
     if(await fAccountModel.getOwnerForAccounts((await journalEntryModel.searchTransactionPortions({journal_entry_id: entryId})).map(x=>x.faccount_id)) === req.authenticatedUser.id){
         await journalEntryModel.deleteJournalEntry(entryId);
         res.redirect("/my-journal-entries");
-        return;
     } else {
         res.status(400).send("You are trying to delete a deleted journal entry");
-        return;
     }
 }
 async function updateStockPage(req, res){
@@ -387,4 +395,4 @@ async function handleQuickChargeForm(req, res){
         "rowCount": 3
     })
 }
-export default {myJournalEntriesPage, addJournalEntryPage, handleJournalEntryForm, updateStockPage, journalEntrySearch, quickChargePage, handleQuickChargeForm, editJournalEntryPage, handleDeleteEntryForm}
+export default {myJournalEntriesPage, addJournalEntryPage, handleJournalEntryForm, updateStockPage, journalEntrySearch, quickChargePage, handleQuickChargeForm, editJournalEntryPage, handleDeleteEntryForm, addJournalEntryPageWithoutRow}
